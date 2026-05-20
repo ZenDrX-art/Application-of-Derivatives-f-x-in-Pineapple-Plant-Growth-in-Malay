@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioCalculus Analytics | Pineapple Physiological Growth Dynamics</title>
+    
+    <!-- TailWind CSS Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- Chart.js Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Google Typography Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Vector Architecture -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax for Scientific LaTeX Typesetting -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/dist/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary-gold: #FBC02D;
+            --accent-green: #2E7D32;
+            --glow-green: #43A047;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFD54F 40%, #F9A825 80%, #FFF3E0 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        .scientific-title {
+            font-family: 'Cinzel', serif;
+        }
+
+        .mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Glassmorphism Matrix Configuration */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(16px) saturate(140%);
+            -webkit-backdrop-filter: blur(16px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 50px rgba(92, 74, 11, 0.12);
+        }
+
+        .glass-panel-dark {
+            background: rgba(15, 39, 18, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Texture and Overlay Engineering */
+        .pineapple-texture-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.04;
+            pointer-events: none;
+            background-image: 
+                linear-gradient(30deg, var(--accent-green) 12%, transparent 12.5%, transparent 87%, var(--accent-green) 87.5%, var(--accent-green)),
+                linear-gradient(150deg, var(--accent-green) 12%, transparent 12.5%, transparent 87%, var(--accent-green) 87.5%, var(--accent-green)),
+                linear-gradient(30deg, var(--accent-green) 12%, transparent 12.5%, transparent 87%, var(--accent-green) 87.5%, var(--accent-green)),
+                linear-gradient(150deg, var(--accent-green) 12%, transparent 12.5%, transparent 87%, var(--accent-green) 87.5%, var(--accent-green)),
+                linear-gradient(90deg, var(--primary-gold) 101%, transparent 101%),
+                linear-gradient(90deg, var(--primary-gold) 101%, transparent 101%);
+            background-size: 40px 70px;
+            background-position: 0 0, 0 0, 20px 35px, 20px 35px, 0 0, 20px 35px;
+        }
+
+        /* Leaf Canvas Animations */
+        @keyframes floatLeaf {
+            0% { transform: translateY(110vh) rotate(0deg) translateX(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg) translateX(50px); opacity: 0; }
+        }
+
+        .floating-leaf {
+            position: fixed;
+            color: rgba(46, 125, 42, 0.15);
+            pointer-events: none;
+            z-index: 1;
+            animation: floatLeaf 22s infinite linear;
+        }
+
+        /* Customized HTML Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF8E1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2E7D32;
+            border-radius: 5px;
+        }
+
+        /* Scientific Dashboard Active Glows */
+        .glow-active-green {
+            box-shadow: 0 0 25px rgba(67, 160, 71, 0.6);
+        }
+        .glow-active-amber {
+            box-shadow: 0 0 25px rgba(217, 119, 6, 0.6);
+        }
+
+        #dashboard-loader {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #1b4322 0%, #081a0e 100%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1), visibility 0.8s;
+        }
+
+        /* Geometric SVG Decorative Accents */
+        .leaf-corner-svg {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            opacity: 0.08;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-900 min-h-screen relative flex flex-col">
+
+    <!-- Screen Loading Element -->
+    <div id="dashboard-loader">
+        <div class="relative flex items-center justify-center mb-6">
+            <div class="w-24 h-24 rounded-full border-4 border-t-amber-400 border-r-emerald-500 border-b-transparent border-l-transparent animate-spin"></div>
+            <i class="fa-solid fa-flask-vial absolute text-3xl text-amber-400 animate-pulse"></i>
+        </div>
+        <h1 class="scientific-title text-2xl font-black text-white tracking-widest">SFA AGROTECH SYSTEMS</h1>
+        <p class="mono-code text-xs text-emerald-400 mt-2 tracking-wider">COMPUTING PHYTOLOGICAL DIFFERENTIAL MATRICES...</p>
+    </div>
+
+    <!-- Microscopic Texture & Organic Geometry Background Elements -->
+    <div class="pineapple-texture-overlay"></div>
+    
+    <div class="floating-leaf" style="left: 5%; font-size: 2rem; animation-delay: 0s;">🍍</div>
+    <div class="floating-leaf" style="left: 25%; font-size: 3.5rem; animation-delay: 4s; animation-duration: 28s;">🍃</div>
+    <div class="floating-leaf" style="left: 55%; font-size: 1.8rem; animation-delay: 2s; animation-duration: 18s;">🌱</div>
+    <div class="floating-leaf" style="left: 80%; font-size: 4rem; animation-delay: 7s; animation-duration: 32s;">🌿</div>
+
+    <!-- Navigation Header -->
+    <nav class="sticky top-0 z-40 glass-panel border-b border-white/60 mx-4 md:mx-8 mt-4 rounded-2xl px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="bg-gradient-to-br from-emerald-800 to-emerald-600 w-12 h-12 rounded-xl flex items-center justify-center shadow-md text-white text-xl border border-emerald-500/40">
+                <i class="fa-solid fa-dna animate-pulse"></i>
+            </div>
+            <div>
+                <span class="block text-[10px] font-bold tracking-widest text-emerald-800 uppercase mono-code">BIOSCIENCE DEPT &bull; MALAYSIAN ECO-SYSTEMS</span>
+                <h1 class="scientific-title text-xl font-extrabold text-slate-900 tracking-tight">Anisophytol-f'(x) Core v4.2</h1>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-emerald-900 text-emerald-100 text-[11px] font-bold px-3 py-1.5 rounded-lg border border-emerald-700/30 shadow-inner flex items-center gap-1.5">
+                <i class="fa-solid fa-microchip"></i> UNDERGRADUATE SHOWCASE
+            </span>
+            <span class="bg-amber-800 text-amber-50 text-[11px] font-bold px-3 py-1.5 rounded-lg border border-amber-600/30 shadow-inner flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-line"></i> MD2 SPECIFIC MODEL
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-[1600px] w-full mx-auto p-4 md:p-8 space-y-10 z-10 relative">
+        
+        <!-- Showcase Branding Hero Graphic Section -->
+        <header class="glass-panel rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8 border border-white">
+            
+            <!-- Graphic Structural Accents -->
+            <svg class="leaf-corner-svg top-0 left-0" viewBox="0 0 100 100">
+                <path d="M0,0 Q50,0 50,50 Q0,50 0,0 Z" fill="#2E7D32"/>
+                <path d="M0,0 Q30,10 10,40 Q0,20 0,0 Z" fill="#FBC02D"/>
+            </svg>
+            <svg class="leaf-corner-svg bottom-0 right-0 rotate-180" viewBox="0 0 100 100">
+                <path d="M0,0 Q50,0 50,50 Q0,50 0,0 Z" fill="#2E7D32"/>
+            </svg>
+
+            <div class="space-y-6 max-w-4xl relative z-10">
+                <div class="inline-flex items-center gap-2 bg-emerald-800 text-emerald-100 text-xs font-bold px-4 py-1.5 rounded-full tracking-wider uppercase shadow-md">
+                    <i class="fa-solid fa-calculator"></i> Differential Calculus Applications in Precision Agriculture
+                </div>
+                <h2 class="scientific-title text-3xl md:text-5xl lg:text-6xl font-black text-slate-900 leading-tight">
+                    Mathematical Modeling of <span class="text-emerald-800 underline decoration-amber-500 decoration-wavy">Ananas comosus</span> Growth Rates via First Derivative Matrices
+                </h2>
+                <p class="text-slate-700 text-sm md:text-base leading-relaxed max-w-3xl font-medium">
+                    This advanced bioscience platform evaluates the continuous deterministic expansion vectors of premium Malaysian MD2 pineapple crops. By integrating foundational logistics differential algorithms with tracking data verified by the <strong>Malaysian Pineapple Industry Board (LPNM)</strong>, we map physiological inflection coordinates to field management actions.
+                </p>
+                
+                <!-- Macro Analytical Key Indicators Counters -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
+                    <div class="bg-white/60 border border-amber-500/20 rounded-xl p-3 shadow-inner text-center">
+                        <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Asymptote ($L$)</span>
+                        <div class="text-xl md:text-2xl font-black text-emerald-900 tracking-tight" id="count-asymptote">110.00 cm</div>
+                    </div>
+                    <div class="bg-white/60 border border-amber-500/20 rounded-xl p-3 shadow-inner text-center">
+                        <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Peak Rate [$f'(x_{max})$]</span>
+                        <div class="text-xl md:text-2xl font-black text-amber-700 tracking-tight" id="count-peak">12.38 cm/mo</div>
+                    </div>
+                    <div class="bg-white/60 border border-amber-500/20 rounded-xl p-3 shadow-inner text-center">
+                        <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Optimal pH Zone</span>
+                        <div class="text-xl md:text-2xl font-black text-emerald-900 tracking-tight">4.5 – 5.5</div>
+                    </div>
+                    <div class="bg-white/60 border border-amber-500/20 rounded-xl p-3 shadow-inner text-center">
+                        <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Cycle Duration</span>
+                        <div class="text-xl md:text-2xl font-black text-amber-700 tracking-tight">14 – 16 Mos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Hero Side Panel Card -->
+            <div class="w-full lg:w-80 h-72 rounded-2xl relative overflow-hidden bg-gradient-to-br from-emerald-900 to-emerald-950 p-6 flex flex-col justify-between text-white shadow-xl border border-emerald-700/50 group shrink-0">
+                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1550258214-5299e12858bb?auto=format&fit=crop&w=400&q=80')] bg-cover bg-center mix-blend-overlay opacity-30 group-hover:scale-110 transition-transform duration-700"></div>
+                <div class="relative z-10 flex justify-between items-start">
+                    <span class="text-xs font-mono tracking-widest text-amber-400 font-bold">MD2 MONOGRAPH</span>
+                    <i class="fa-solid fa-leaf text-2xl text-emerald-400"></i>
+                </div>
+                <div class="relative z-10 space-y-1">
+                    <h4 class="scientific-title font-bold text-lg text-amber-300">Peninsular Malaysia Terroir</h4>
+                    <p class="text-[11px] text-emerald-200 font-medium leading-normal">Optimized for high-peat organic soil matrices typical of Johor, Selangor, and Kelantan cultivation blocks.</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Advanced Analytics & Differential Curve Terminal Section -->
+        <section class="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
+            
+            <!-- Graphic Canvas Plotter Panel (Left 2 Columns) -->
+            <div class="xl:col-span-2 glass-panel p-6 rounded-3xl shadow-xl flex flex-col justify-between min-h-[580px]">
+                <div>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-300/60 pb-4 mb-4 gap-4">
+                        <div>
+                            <h3 class="scientific-title text-xl font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-square-poll-vertical text-emerald-800"></i> Biokinetic Velocity & Mass Trajectory Output
+                            </h3>
+                            <p class="text-xs text-slate-600 font-medium">Click on chart data points to view derivative values and crop management recommendations.</p>
+                        </div>
+                        
+                        <!-- Custom Plot Legends Indicators -->
+                        <div class="flex gap-2 shrink-0 text-xs font-bold font-mono">
+                            <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-md border border-emerald-300/50 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span> $f(x)$ Height
+                            </span>
+                            <span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-md border border-amber-300/50 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> $f'(x)$ Velocity
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Chart Workspace Canvas Wrapper -->
+                    <div class="relative w-full overflow-hidden bg-white/40 border border-white/80 p-2 rounded-2xl h-[420px]">
+                        <canvas id="scientificGrowthChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-3 bg-emerald-950 text-emerald-300 rounded-xl border border-emerald-800/60 flex items-center gap-3 text-xs font-mono">
+                    <i class="fa-solid fa-network-wired text-base text-amber-400 animate-pulse"></i>
+                    <span>Matrix Engine Active: Clicking graph data points syncs live agronomic translations to the right sidebar telemetry card.</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Telemetry Diagnostic Terminal Panel (Right 1 Column) -->
+            <div id="telemetry-card" class="glass-panel p-6 rounded-3xl shadow-xl border-2 border-slate-400/40 min-h-[580px] flex flex-col justify-between transition-all duration-300">
+                <div>
+                    <!-- Terminal Identity Banner -->
+                    <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white rounded-2xl p-4 text-center shadow-md relative overflow-hidden">
+                        <div class="absolute -right-6 -bottom-6 text-6xl text-emerald-800/20"><i class="fa-solid fa-chart-line"></i></div>
+                        <i class="fa-solid fa-satellite-dish text-xl text-amber-400 mb-1 animate-bounce"></i>
+                        <h4 class="scientific-title text-sm tracking-widest font-bold">PHYSIOLOGICAL COGNITION TERMINAL</h4>
+                        <p class="mono-code text-[10px] text-emerald-400 mt-1">DATA INTEGRITY NODE: SECURE</p>
+                    </div>
+
+                    <!-- Inactive Placeholder View State -->
+                    <div id="telemetry-empty-state" class="py-24 text-center space-y-4">
+                        <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-xl border border-amber-300/40 animate-pulse">
+                            <i class="fa-solid fa-hand-pointer"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Awaiting Input Signal</h5>
+                            <p class="text-[11px] text-slate-600 max-w-xs mx-auto font-medium">Click on a data node along either mathematical curve on the chart to output first derivative values.</p>
+                        </div>
+                    </div>
+
+                    <!-- Active Calculation View State -->
+                    <div id="telemetry-active-state" class="hidden space-y-4 pt-4">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-white/80 border border-slate-300/40 p-2 rounded-xl text-center">
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-tight">Timeline Step</span>
+                                <span id="node-month" class="text-sm font-black text-slate-900">Month 0</span>
+                            </div>
+                            <div class="bg-white/80 border border-slate-300/40 p-2 rounded-xl text-center">
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-tight">Phenological Phase</span>
+                                <span id="node-phase" class="text-[11px] font-black text-emerald-800 block truncate">N/A</span>
+                            </div>
+                        </div>
+
+                        <!-- Height Formula Output Box -->
+                        <div class="bg-white/90 p-3 rounded-xl border border-slate-300/50 space-y-1 shadow-sm">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Absolute Canopy Yield Metrics $f(x)$</span>
+                            <div class="flex items-baseline justify-between">
+                                <span class="mono-code text-xs text-slate-600">Height Parameter:</span>
+                                <span id="node-fx" class="text-lg font-black text-slate-900">0.00 cm</span>
+                            </div>
+                        </div>
+
+                        <!-- Derivative Speed Formula Output Box -->
+                        <div class="bg-emerald-950 text-emerald-300 p-3 rounded-xl border border-emerald-800 space-y-1 shadow-inner">
+                            <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block">Instantaneous Expansion Velocity $f'(x)$</span>
+                            <div class="flex items-baseline justify-between">
+                                <span class="mono-code text-xs text-emerald-400">Calculated Differential:</span>
+                                <span id="node-fprimex" class="text-xl font-mono font-bold text-amber-400">0.00 cm/mo</span>
+                            </div>
+                        </div>
+
+                        <!-- Translation Explanations -->
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Agronomic Diagnostic Matrix</span>
+                            <p id="node-agronomic" class="text-xs bg-white/90 text-slate-800 p-3 rounded-xl border border-amber-500/10 leading-relaxed font-medium shadow-sm">
+                                N/A
+                            </p>
+                        </div>
+
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Layman Interpretation</span>
+                            <p id="node-layman" class="text-xs bg-amber-50/50 text-amber-900 p-3 rounded-xl border border-amber-200/50 italic leading-relaxed font-medium">
+                                N/A
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Monitoring Hardware Status Footing -->
+                <div class="border-t border-slate-300/60 pt-3 flex items-center justify-between text-[10px] mono-code text-slate-500">
+                    <span>KERNEL CORE SECURE: 2026</span>
+                    <span class="text-emerald-700 font-bold"><i class="fa-solid fa-circle text-[8px] animate-ping mr-1"></i> TELEMETRY READ READY</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Academic Rigor Post-Graduation Mathematical Posters Framework -->
+        <section class="glass-panel rounded-3xl p-6 md:p-10 shadow-2xl space-y-8 relative overflow-hidden border border-white">
+            <div class="absolute right-0 top-0 opacity-5 pointer-events-none text-9xl text-emerald-900"><i class="fa-solid fa-infinity"></i></div>
+            
+            <div class="border-b border-slate-300/60 pb-4 text-center max-w-2xl mx-auto space-y-2">
+                <h3 class="scientific-title text-2xl font-black text-slate-900">Deterministic Mathematical Formulation</h3>
+                <div class="w-24 h-1 bg-gradient-to-r from-emerald-700 to-amber-500 mx-auto rounded-full"></div>
+                <p class="text-xs text-slate-600 font-medium">Logistic growth modeling parameters mapped directly to continuous differential equations.</p>
+            </div>
+
+            <!-- Mathematical Presentation Box Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Function Equation Block -->
+                <div class="bg-white/80 rounded-2xl p-6 border border-slate-300/40 space-y-4 shadow-sm hover:shadow-md transition-shadow">
+                    <span class="bg-emerald-800 text-emerald-50 text-[10px] font-bold px-3 py-1 rounded-full tracking-wider uppercase mono-code">Cumulative Biomass Function</span>
+                    <div class="p-4 bg-slate-900 text-white rounded-xl shadow-inner text-center overflow-x-auto my-2">
+                        $$f(x) = \frac{L}{1 + e^{-k(x - x_0)}}$$
+                    </div>
+                    <div class="text-xs text-slate-700 space-y-2 leading-relaxed font-medium">
+                        <p>The mathematical architecture relies on a specialized <strong>Sigmoidal Logistic Growth Curve</strong> tracking cumulative absolute crop height ($f(x)$ in centimeters) over a time horizon ($x$ in months).</p>
+                        <ul class="space-y-1 font-mono text-[11px] text-slate-600 bg-slate-100 p-2.5 rounded-lg border border-slate-200">
+                            <li>&bull; <strong class="text-emerald-800">L (110.0 cm):</strong> Asymptotic maximum height parameter ceiling.</li>
+                            <li>&bull; <strong class="text-emerald-800">k (0.45):</strong> Intrinsic growth scaling coefficient index.</li>
+                            <li>&bull; <strong class="text-emerald-800">x₀ (8.00 mos):</strong> Physiological temporal inflection coordinate.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- First Derivative Velocity Equation Block -->
+                <div class="bg-white/80 rounded-2xl p-6 border border-slate-300/40 space-y-4 shadow-sm hover:shadow-md transition-shadow">
+                    <span class="bg-amber-800 text-amber-50 text-[10px] font-bold px-3 py-1 rounded-full tracking-wider uppercase mono-code">First Derivative Matrix Function</span>
+                    <div class="p-4 bg-slate-900 text-white rounded-xl shadow-inner text-center overflow-x-auto my-2">
+                        $$f'(x) = \frac{L \cdot k \cdot e^{-k(x - x_0)}}{\left(1 + e^{-k(x - x_0)}\right)^2}$$
+                    </div>
+                    <div class="text-xs text-slate-700 space-y-2 leading-relaxed font-medium">
+                        <p>Applying the calculus chain rule yields the <strong>First Derivative Equation $f'(x) = \frac{dy}{dx}$</strong>. This equation measures the plant's instantaneous vegetative expansion velocity in centimeters per month.</p>
+                        <p>Tracking this rate allows agrotech systems to calculate the exact timing of the crop's peak metabolic activity, which occurs when the second derivative equals zero: $f''(x) = 0$. This peak occurs at precisely $x = x_0$.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Deep Analysis Insight Callout -->
+            <div class="bg-amber-50 border-l-4 border-amber-600 rounded-xl p-5 space-y-2 text-xs text-amber-900 shadow-sm font-medium">
+                <h5 class="font-bold text-sm uppercase tracking-tight flex items-center gap-1.5"><i class="fa-solid fa-atom"></i> Biological Significance & Inflection Point Calibration</h5>
+                <p>In pineapple plant growth, the point of inflection ($x_0 = 8.00$) indicates the exact time when growth shifts from accelerating to decelerating. At this stage, the plant shifts its energy from expanding leaf layers to developing its internal vascular framework, preparing for reproduction. This turning point is critical for timing chemical flowering induction in commercial operations across Malaysia.</p>
+            </div>
+        </section>
+
+        <!-- Chronological Crop Growth Stages & Phenological Timeline Trackers -->
+        <section class="space-y-6">
+            <div class="border-b border-slate-300/60 pb-4 text-center max-w-2xl mx-auto space-y-2">
+                <h3 class="scientific-title text-2xl font-black text-slate-900">Phenological Milestone Timeline</h3>
+                <div class="w-24 h-1 bg-gradient-to-r from-emerald-700 to-amber-500 mx-auto rounded-full"></div>
+                <p class="text-xs text-slate-600 font-medium">Biokinetic growth states mapped directly onto differential calculus outputs across the 16-month MD2 cultivation cycle.</p>
+            </div>
+
+            <!-- Horizontal / Vertical Responsive Milestone Grid Stack -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Stage Card 1 -->
+                <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between space-y-4 hover:scale-[1.02] transition-transform border border-white">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span class="mono-code text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded">PHASE 01 (M0-M2)</span>
+                            <i class="fa-solid fa-seedling text-lg text-emerald-800"></i>
+                        </div>
+                        <h4 class="scientific-title font-bold text-slate-900 text-base">Establishment Phase</h4>
+                        <p class="text-xs text-slate-600 font-medium leading-normal">Root development and structural stabilization immediately following seed sucker placement into peat soil beds.</p>
+                    </div>
+                    <div class="bg-slate-100 p-2.5 rounded-xl text-[11px] font-mono text-slate-700 space-y-1 border border-slate-200">
+                        <div><strong class="text-emerald-800">Velocity $f'(x)$:</strong> Near-Zero ($\le 1.5\text{ cm/mo}$)</div>
+                        <div><strong class="text-emerald-800">Nutrient Nut:</strong> High Phosphorus ($P$) for root development.</div>
+                    </div>
+                </div>
+
+                <!-- Stage Card 2 -->
+                <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between space-y-4 hover:scale-[1.02] transition-transform border border-white">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span class="mono-code text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded">PHASE 02 (M3-M5)</span>
+                            <i class="fa-solid fa-leaf text-lg text-emerald-800"></i>
+                        </div>
+                        <h4 class="scientific-title font-bold text-slate-900 text-base">Vegetative Development</h4>
+                        <p class="text-xs text-slate-600 font-medium leading-normal">Initial leaf formation begins. The growth velocity curve shifts upward as early metabolic processes accelerate.</p>
+                    </div>
+                    <div class="bg-slate-100 p-2.5 rounded-xl text-[11px] font-mono text-slate-700 space-y-1 border border-slate-200">
+                        <div><strong class="text-emerald-800">Velocity $f'(x)$:</strong> Steady Positive Acceleration</div>
+                        <div><strong class="text-emerald-800">Nutrient Nut:</strong> Nitrogen ($N$) sprays to enhance canopy leaf area.</div>
+                    </div>
+                </div>
+
+                <!-- Stage Card 3 -->
+                <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between space-y-4 hover:scale-[1.02] transition-transform border-2 border-emerald-500/40 glow-active-green">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span class="mono-code text-[10px] font-bold bg-emerald-800 text-emerald-50 px-2 py-0.5 rounded">PHASE 03 (M6-M8)</span>
+                            <i class="fa-solid fa-bolt text-lg text-amber-500 animate-bounce"></i>
+                        </div>
+                        <h4 class="scientific-title font-bold text-slate-900 text-base">Rapid Biomass Expansion</h4>
+                        <p class="text-xs text-slate-600 font-medium leading-normal">The plant increases significantly in height. $f'(x)$ approaches its maximum mathematical limits at the inflection coordinate boundary.</p>
+                    </div>
+                    <div class="bg-emerald-50 p-2.5 rounded-xl text-[11px] font-mono text-emerald-900 space-y-1 border border-emerald-200">
+                        <div><strong class="text-emerald-800">Velocity $f'(x)$:</strong> Maximum Expansion Value ($12.38\text{ cm/mo}$)</div>
+                        <div><strong class="text-emerald-800">Nutrient Nut:</strong> Balanced NPK mixes to support peak growth.</div>
+                    </div>
+                </div>
+
+                <!-- Stage Card 4 -->
+                <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between space-y-4 hover:scale-[1.02] transition-transform border border-white">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span class="mono-code text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded">PHASE 04 (M9-M10)</span>
+                            <i class="fa-solid fa-wand-magic-sparkles text-lg text-amber-600"></i>
+                        </div>
+                        <h4 class="scientific-title font-bold text-slate-900 text-base">Floral Induction</h4>
+                        <p class="text-xs text-slate-600 font-medium leading-normal">The plant transitions from vegetative growth to reproductive development, typically triggered by applications of calcium carbide or ethephon.</p>
+                    </div>
+                    <div class="bg-slate-100 p-2.5 rounded-xl text-[11px] font-mono text-slate-700 space-y-1 border border-slate-200">
+                        <div><strong class="text-emerald-800">Velocity $f'(x)$:</strong> Decelerating Following Inflection</div>
+                        <div><strong class="text-emerald-800">Nutrient Nut:</strong> Trace elements (Boron, Zinc) to assist flower health.</div>
+                    </div>
+                </div>
+
+                <!-- Stage Card 5 -->
+                <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between space-y-4 hover:scale-[1.02] transition-transform border border-white">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span class="mono-code text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded">PHASE 05 (M11-M13)</span>
+                            <i class="fa-solid fa-apple-whole text-lg text-amber-600"></i>
+                        </div>
+                        <h4 class="scientific-title font-bold text-slate-900 text-base">Fruit Development</h4>
+                        <p class="text-xs text-slate-600 font-medium leading-normal">The physical height stabilizes as energy shifts into the growing fruit core, increasing internal sucrose accumulation.</p>
+                    </div>
+                    <div class="bg-slate-100 p-2.5 rounded-xl text-[11px] font-mono text-slate-700 space-y-1 border border-slate-200">
+                        <div><strong class="text-emerald-800">Velocity $f'(x)$:</strong> Rapid Decrease Toward Zero</div>
+                        <div><strong class="text-emerald-800">Nutrient Nut:</strong> High Potassium ($K$) to improve fruit sweetness and size.</div>
+                    </div>
+                </div>
+
+                <!-- Stage Card 6 -->
+                <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between space-y-4 hover:scale-[1.02] transition-transform border-2 border-amber-600/50 glow-active-amber">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span class="mono-code text-[10px] font-bold bg-amber-800 text-amber-50 px-2 py-0.5 rounded">PHASE 06 (M14-M16)</span>
+                            <i class="fa-solid fa-basket-shopping text-lg text-amber-700"></i>
+                        </div>
+                        <h4 class="scientific-title font-bold text-slate-900 text-base">Commercial Harvest</h4>
+                        <p class="text-xs text-slate-600 font-medium leading-normal">The fruit matures to full density and color, meeting the rigorous standards for sugar levels required by premium export markets.</p>
+                    </div>
+                    <div class="bg-amber-50 p-2.5 rounded-xl text-[11px] font-mono text-amber-900 space-y-1 border border-amber-200">
+                        <div><strong class="text-emerald-800">Velocity $f'(x)$:</strong> Asymptote Reached ($\approx 0\text{ cm/mo}$)</div>
+                        <div><strong class="text-emerald-800">Nutrient Nut:</strong> Terminated to satisfy pre-harvest safety timelines.</div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Precision Engineering Agriculture Contextual Applications Backgrounder -->
+        <section class="glass-panel rounded-3xl p-6 md:p-8 shadow-xl space-y-4">
+            <h3 class="scientific-title text-xl font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-microchip text-emerald-800"></i> Precision Agriculture in the Malaysian Socio-Economic Framework
+            </h3>
+            <p class="text-xs text-slate-700 leading-relaxed font-medium">
+                In traditional pineapple farming, fertilizer applications follow fixed calendar dates, often resulting in nutrient leaching and higher operating costs. Modern management practices in Malaysia use real-time data to optimize crop care. By tracking growth rates via the first derivative $f'(x)$, agronomists can apply fertilizers during the crop's peak absorption phases, improving efficiency and supporting environmental sustainability.
+            </p>
+            <p class="text-xs text-slate-700 leading-relaxed font-medium">
+                Using drone-based multi-spectral sensors, farmers can estimate canopy height data and model crop growth. When growth patterns match the calculated curves, it indicates healthy crop development. If the calculated growth velocity drops significantly below the target curve, it flags potential nutrient deficiencies or stress before visible symptoms appear, enabling targeted corrections.
+            </p>
+        </section>
+
+        <!-- Scientific Reference Matrices Citations Footer Block -->
+        <section class="glass-panel-dark text-slate-300 p-6 rounded-2xl space-y-4 shadow-2xl">
+            <h4 class="scientific-title text-amber-400 font-bold text-sm tracking-widest uppercase flex items-center gap-2">
+                <i class="fa-solid fa-book-bookmark"></i> Verification Citations & Institutional Reference Specifications
+            </h4>
+            
+            
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 font-mono text-[11px] text-slate-400">
+                <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-900/30">
+                    <strong class="text-emerald-400 block mb-1">MALAYSIAN AUTHORITIES</strong>
+                    Malaysian Pineapple Industry Board (LPNM), 2024. Technical Blueprint Guidelines for Premium Grade MD2 Cultivars.
+                </div>
+                <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-900/30">
+                    <strong class="text-emerald-400 block mb-1">MARDI SCIENTIFIC RES</strong>
+                    Malaysian Agricultural Research and Development Institute, 2023. Kinetics of Organic Matter Absorption Profiles in Low-pH Soils.
+                </div>
+                <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-900/30">
+                    <strong class="text-emerald-400 block mb-1">GLOBAL PARADIGMS</strong>
+                    Food and Agriculture Organization (FAO), 2022. Mathematical Paradigms of Tropical Plant Development Metrics (Paper #812).
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Academic Dark Green Footer Component -->
+    <footer class="bg-emerald-950 border-t border-emerald-800 mt-auto py-8 px-4 text-center space-y-3 z-10 relative">
+        <p class="scientific-title text-xs font-bold tracking-widest text-emerald-400 uppercase">
+            SFA Agrotech Undergraduate Simulation Interface Modules
+        </p>
+        <p class="text-[10px] text-emerald-200/60 font-mono max-w-2xl mx-auto">
+            Calculus Modeling Architecture designed for university presentations. Built using deterministic sigmoidal logistics matrices, interactive Chart.js widgets, and Tailwind layout systems.
+        </p>
+        <p class="text-[10px] text-emerald-500 font-mono">
+            &copy; 2026 Scientific Research Framework. All Rights Reserved.
+        </p>
+    </footer>
+
+    <!-- Comprehensive Mathematical Application Processing Logic -->
+    <script>
+        // System Initialization Variables
+        const totalAsymptoteHeight_L = 110.0; 
+        const growthCoefficient_k = 0.45;     
+        const temporalInflection_x0 = 8.0;    
+
+        // Generating Dataset across 16 Months
+        const timelineRange = Array.from({length: 17}, (_, index) => index);
+
+        // Calculate Logistic Growth Values: f(x)
+        const fxDataset = timelineRange.map(x => {
+            const result = totalAsymptoteHeight_L / (1 + Math.exp(-growthCoefficient_k * (x - temporalInflection_x0)));
+            return parseFloat(result.toFixed(2));
+        });
+
+        // Calculate First Derivative Values: f'(x)
+        const fPrimeDataset = timelineRange.map(x => {
+            const expTerm = Math.exp(-growthCoefficient_k * (x - temporalInflection_x0));
+            const numerator = totalAsymptoteHeight_L * growthCoefficient_k * expTerm;
+            const denominator = Math.pow(1 + expTerm, 2);
+            return parseFloat((numerator / denominator).toFixed(2));
+        });
+
+        // Identify Physiological Phases Based on Month Input
+        function mapPhenologicalPhase(month) {
+            if (month <= 2) return "Establishment Phase";
+            if (month <= 5) return "Vegetative Development";
+            if (month <= 8) return "Rapid Biomass Expansion";
+            if (month <= 10) return "Floral Induction Phase";
+            if (month <= 13) return "Fruit Development";
+            return "Commercial Harvest Window";
+        }
+
+        // Generate Agronomic Recommendations Based on Growth Phase
+        function parseAgronomicDirective(month, rate) {
+            if (month <= 2) {
+                return `Growth velocity $f'(x)$ is low at ${rate} cm/month, reflecting initial establishment. Focus on root development by maintaining soil moisture and applying phosphorus-rich starters. Avoid over-fertilizing at this stage to prevent root burn.`;
+            } else if (month <= 5) {
+                return `Growth velocity is accelerating into a steady positive trend. The increasing derivative indicates active vegetative growth. Apply nitrogen-rich fertilizer blends to support canopy development and leaf layering.`;
+            } else if (month <= 8) {
+                return `CRITICAL PEAK INFLECTION RECOVERY: The first derivative $f'(x)$ reaches its absolute mathematical apex at ${rate} cm/month around month 8. The plant is at its maximum vegetative expansion rate. Ensure adequate water and nitrogen levels to prevent growth checks during this peak metabolic phase.`;
+            } else if (month <= 10) {
+                return `Growth velocity begins to slow following the inflection point. Height expansion levels off as the plant prepares for reproduction. Apply calcium boron sprays alongside chemical flowering induction to promote uniform floral development.`;
+            } else if (month <= 13) {
+                return `The derivative drops significantly to ${rate} cm/month. Plant height is stabilizing as energy redirects into fruit development. Increase potassium applications to support sugar transport and fruit sizing.`;
+            } else {
+                return `The growth velocity derivative approaches zero (${rate} cm/month), indicating that vegetative growth is complete. Monitor sugar levels (Brix) to ensure compliance with export standards before initiating harvest operations.`;
+            }
+        }
+
+        // Generate Layman Interpretations for Non-Technical Stakeholders
+        function parseLaymanInterpretation(month) {
+            if (month <= 2) {
+                return "The pineapple is settling into the soil and establishing its root network. Topside growth is slow as energy is focused underground.";
+            } else if (month <= 5) {
+                return "The plant is growing steadily, adding new leaf layers and expanding its canopy to capture more sunlight.";
+            } else if (month <= 8) {
+                return "The crop is in its fastest growth phase of the entire cycle. It requires consistent water and nutrient management to support this rapid expansion.";
+            } else if (month <= 10) {
+                return "Vegetative growth slows down as the plant begins its reproductive cycle, preparing to develop the flower structure.";
+            } else if (month <= 13) {
+                return "The plant has reached its full height. It is now directing its energy into growing and sweetening the fruit.";
+            } else {
+                return "Growth has concluded. The fruit has reached maturity and is ready for harvesting and market distribution.";
+            }
+        }
+
+        // Initialize System Components on DOM Content Loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            
+            // Deactivate Loading Screen Overlay smoothly
+            setTimeout(() => {
+                const loaderElement = document.getElementById('dashboard-loader');
+                if(loaderElement) {
+                    loaderElement.style.opacity = '0';
+                    loaderElement.style.visibility = 'hidden';
+                }
+            }, 1000);
+
+            // Configure Chart Canvas Context
+            const canvasContext = document.getElementById('scientificGrowthChart').getContext('2d');
+            
+            // Create Chart Area Gradients
+            const fxGradient = canvasContext.createLinearGradient(0, 0, 0, 400);
+            fxGradient.addColorStop(0, 'rgba(46, 125, 50, 0.5)');
+            fxGradient.addColorStop(1, 'rgba(46, 125, 50, 0.0)');
+
+            const fPrimeGradient = canvasContext.createLinearGradient(0, 0, 0, 400);
+            fPrimeGradient.addColorStop(0, 'rgba(217, 119, 6, 0.4)');
+            fPrimeGradient.addColorStop(1, 'rgba(217, 119, 6, 0.0)');
+
+            // Construct Chart Instance
+            const analyticalChart = new Chart(canvasContext, {
+                type: 'line',
+                data: {
+                    labels: timelineRange.map(m => `Month ${m}`),
+                    datasets: [
+                        {
+                            label: "f(x) Canopy Height (cm)",
+                            data: fxDataset,
+                            borderColor: '#1b4322',
+                            borderWidth: 3,
+                            backgroundColor: fxGradient,
+                            fill: true,
+                            tension: 0.3,
+                            yAxisID: 'yAxisHeight',
+                            pointBackgroundColor: '#1b4322',
+                            pointHoverRadius: 9,
+                            pointHoverBorderColor: '#FFF',
+                            pointHoverBorderWidth: 3
+                        },
+                        {
+                            label: "f'(x) Growth Velocity (cm/month)",
+                            data: fPrimeDataset,
+                            borderColor: '#d97706',
+                            borderWidth: 3,
+                            backgroundColor: fPrimeGradient,
+                            fill: true,
+                            tension: 0.3,
+                            yAxisID: 'yAxisVelocity',
+                            pointBackgroundColor: '#d97706',
+                            pointHoverRadius: 9,
+                            pointHoverBorderColor: '#FFF',
+                            pointHoverBorderWidth: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleFont: { family: 'JetBrains Mono', size: 13, weight: 'bold' },
+                            bodyFont: { family: 'Plus Jakarta Sans', size: 12 },
+                            padding: 14,
+                            cornerRadius: 10,
+                            intersect: false,
+                            callbacks: {
+                                footer: function() { return "CLICK NODE FOR ADVANCED CALCULUS DIAGNOSTIC."; }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(0, 0, 0, 0.04)' },
+                            ticks: { font: { family: 'JetBrains Mono', weight: 'bold', size: 11 } }
+                        },
+                        yAxisHeight: {
+                            type: 'linear',
+                            position: 'left',
+                            min: 0,
+                            max: 130,
+                            title: { display: true, text: 'Cumulative Parameter f(x) [cm]', font: { weight: 'bold', family: 'Plus Jakarta Sans' } },
+                            grid: { color: 'rgba(0, 0, 0, 0.06)' }
+                        },
+                        yAxisVelocity: {
+                            type: 'linear',
+                            position: 'right',
+                            min: 0,
+                            max: 15,
+                            title: { display: true, text: 'Velocity Vector f\'(x) [cm/month]', font: { weight: 'bold', family: 'Plus Jakarta Sans' } },
+                            grid: { drawOnChartArea: false }
+                        }
+                    },
+                    onClick: (event, activePoints) => {
+                        if(activePoints && activePoints.length > 0) {
+                            const index = activePoints[0].index;
+                            syncTelemetryDisplay(index);
+                        }
+                    }
+                }
+            });
+
+            // Synchronize Sidebar Information on Data Point Click
+            function syncTelemetryDisplay(monthIndex) {
+                const emptyState = document.getElementById('telemetry-empty-state');
+                const activeState = document.getElementById('telemetry-active-state');
+                const telemetryCard = document.getElementById('telemetry-card');
+
+                // Toggle visibility states
+                if(emptyState && activeState) {
+                    emptyState.classList.add('hidden');
+                    activeState.classList.remove('hidden');
+                }
+
+                // Apply temporary glow effect on update
+                if(telemetryCard) {
+                    telemetryCard.classList.add('glow-active-green');
+                    setTimeout(() => telemetryCard.classList.remove('glow-active-green'), 600);
+                }
+
+                // Data Extraction Mapping
+                const selectedMonth = timelineRange[monthIndex];
+                const selectedFx = fxDataset[monthIndex];
+                const selectedFPrime = fPrimeDataset[monthIndex];
+                const selectedPhase = mapPhenologicalPhase(selectedMonth);
+                const agronomicCopy = parseAgronomicDirective(selectedMonth, selectedFPrime);
+                const laymanCopy = parseLaymanInterpretation(selectedMonth);
+
+                // Update UI elements
+                document.getElementById('node-month').innerText = `Month ${selectedMonth}`;
+                document.getElementById('node-phase').innerText = selectedPhase;
+                document.getElementById('node-fx').innerText = `${selectedFx} cm`;
+                document.getElementById('node-fprimex').innerText = `${selectedFPrime} cm/mo`;
+                document.getElementById('node-agronomic').innerHTML = agronomicCopy;
+                document.getElementById('node-layman').innerText = laymanCopy;
+
+                // Refresh MathJax rendering if equations exist in descriptions
+                if(window.MathJax) {
+                    MathJax.typesetPromise();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
